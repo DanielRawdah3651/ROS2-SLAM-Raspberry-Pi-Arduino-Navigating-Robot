@@ -1,58 +1,58 @@
 #!/bin/bash
+# =============================================================================
+# ROS 2 SLAM & Mapping Launch Script
+# Platform: Raspberry Pi 4 Model B (Ubuntu 22.04 LTS / ROS 2 Humble)
+# Hardware: Slamtec RPLiDAR A1M8, Arduino Uno R3, L298N Driver
+# =============================================================================
 
-# Ports for Raspberry Pi and Arduino 
+# Set serial port permissions
 sudo chmod 666 /dev/ttyUSB0
 sudo chmod 666 /dev/ttyACM0
 
-# Terminal 1 – LiDAR
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Terminal 1 – RPLiDAR Driver Node
 x-terminal-emulator -T "LiDAR" -e bash -c "
 source /opt/ros/humble/setup.bash
 ros2 run sllidar_ros2 sllidar_node --ros-args -p serial_port:=/dev/ttyUSB0 -p serial_baudrate:=115200
 exec bash
 " &
-# This terminal turns the LiDAR on and sets the baudrate along with the designated port.
 
-sleep 1
+sleep 2
 
-# Terminal 2 – TF base_link → laser_frame
+# Terminal 2 – Static TF: base_link -> laser_frame
 x-terminal-emulator -T "TF laser" -e bash -c "
 source /opt/ros/humble/setup.bash
 ros2 run tf2_ros static_transform_publisher 0 0 0 0 0 0 base_link laser_frame
 exec bash
 " &
-# Where the LiDAR is mounted on the robot, getting LiDAR measurements 
 
 sleep 1
 
-# Terminal 3 – TF odom → base_link
+# Terminal 3 – Static Identity TF: odom -> base_link
+# Note: Platform operates open-loop without wheel encoders.
+# slam_toolbox performs scan-to-map matching to estimate trajectory.
 x-terminal-emulator -T "TF odom" -e bash -c "
 source /opt/ros/humble/setup.bash
 ros2 run tf2_ros static_transform_publisher 0 0 0 0 0 0 odom base_link
 exec bash
 " &
-# The robot's positioning, data is fed from the primary-secondary connection with the Arduino
 
-#sleep 1
+sleep 1
 
-# Terminal 4 – SLAM Toolbox
+# Terminal 4 – SLAM Toolbox (Online Asynchronous Mapping)
 x-terminal-emulator -T "SLAM" -e bash -c "
 source /opt/ros/humble/setup.bash
-ros2 launch slam_toolbox online_async_launch.py slam_params_file:=/home/daniel/Desktop/woject_pyfon/slam_params.yaml
+ros2 launch slam_toolbox online_async_launch.py
 exec bash
 " &
-# Running SLAM and generating map 
 
-sleep 3
+sleep 4
 
-# Terminal 5 – Mapping Sweep + Save Map
-x-terminal-emulator -T "Auto Mapping" -e bash -c "
+# Terminal 5 – Mapping Sweep & Map Serialization
+x-terminal-emulator -T "Mapping Sweep" -e bash -c "
 source /opt/ros/humble/setup.bash
-cd /home/daniel/Desktop/woject_pyfon
-python3 auto_map_run.py
-sleep 1
-echo 'Saving map...'
-ros2 run nav2_map_server map_saver_cli -f /home/daniel/Desktop/room_map
-echo 'Map saved to Desktop!'
+cd \"$SCRIPT_DIR\"
+python3 'Primary Code -> Raspberry Pi.py'
 exec bash
 " &
-# Save map to desktop 
