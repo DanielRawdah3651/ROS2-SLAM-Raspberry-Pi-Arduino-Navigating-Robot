@@ -30,7 +30,7 @@ source /opt/ros/humble/setup.bash
 ros2 run tf2_ros static_transform_publisher 0 0 0 0 0 0 odom base_link
 exec bash
 " &
-# The robot's positioning, data is fed from the master-slave connection with the Arduino
+# The robot's positioning, data is fed from the primary-secondary connection with the Arduino
 
 #sleep 1
 
@@ -44,7 +44,7 @@ exec bash
 
 sleep 3
 
-# Terminal 5 – Autonomous Motion + Save Map
+# Terminal 5 – Mapping Sweep + Save Map
 x-terminal-emulator -T "Auto Mapping" -e bash -c "
 source /opt/ros/humble/setup.bash
 cd /home/daniel/Desktop/woject_pyfon
