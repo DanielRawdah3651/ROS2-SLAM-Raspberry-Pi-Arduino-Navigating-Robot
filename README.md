@@ -63,8 +63,8 @@ Because the platform has no wheel encoders, there is no wheel odometry. The `odo
   </tr>
   <tr>
     <td colspan="2" align="center">
-      <img width="480" alt="Generated Occupancy Grid Map" src="ROS2_SLAM_Robot_Photos/fig5_generated_occupancy_map.jpg" /><br />
-      <sub><b>Fig. 3.</b> 2D occupancy-grid map exported by nav2_map_server.</sub>
+      <img width="480" alt="Generated Occupancy Grid Map" src="ROS2_SLAM_Robot_Photos/fig5_robot.jpg" /><br />
+      <sub><b>Fig. 3.</b> Picture of robot.</sub>
     </td>
   </tr>
 </table>
