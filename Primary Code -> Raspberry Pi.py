@@ -1,3 +1,4 @@
+import os
 import time
 import serial
 import subprocess
@@ -40,14 +41,19 @@ def main():
         send_cmd(ser, 0, 0)
         time.sleep(1)
 
-        # Serialize and save occupancy grid from slam_toolbox
-        print("Saving map to ~/room_map...")
-        subprocess.run([
+        # Serialize and save occupancy grid from slam_toolbox.
+        # subprocess does not expand "~" without a shell, so expand it explicitly.
+        map_prefix = os.path.expanduser("~/room_map")
+        print(f"Saving map to {map_prefix}...")
+        result = subprocess.run([
             "ros2", "run", "nav2_map_server", "map_saver_cli",
-            "-f", "~/room_map"
+            "-f", map_prefix
         ], check=False)
 
-        print("Map saved to ~/room_map.pgm and ~/room_map.yaml")
+        if result.returncode == 0:
+            print(f"Map saved to {map_prefix}.pgm and {map_prefix}.yaml")
+        else:
+            print(f"Map export failed (exit code {result.returncode}).")
 
     finally:
         # Failsafe: Ensure motors are commanded to stop
